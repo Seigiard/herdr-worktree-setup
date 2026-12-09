@@ -92,26 +92,6 @@ function git(cwd: string, ...args: string[]): CommandResult {
   return run("git", ["-C", cwd, ...args]);
 }
 
-function recordGeneratedWorktree(worktree: string, branch: string): void {
-  if (!branch) return;
-
-  const marker = git(
-    worktree,
-    "rev-parse",
-    "--path-format=absolute",
-    "--git-path",
-    "herdr-generated-worktree",
-  );
-
-  if (!marker.ok || !marker.stdout) {
-    throw new Error(`cannot resolve generated-worktree marker: ${marker.stderr}`);
-  }
-
-  const temporary = `${marker.stdout}.tmp-${process.pid}`;
-  writeFileSync(temporary, `${branch}\n`, { encoding: "utf8", mode: 0o600 });
-  renameSync(temporary, marker.stdout);
-}
-
 function setupStatusPath(worktree: string): string {
   const marker = git(
     worktree,
@@ -354,7 +334,6 @@ function runSteps(worktree: string, mainRepo: string, branch: string, steps: Pro
 
 function main(): void {
   const worktree = eventWorktree();
-  recordGeneratedWorktree(worktree.path, worktree.branch);
   const mainRepo = mainRepository(worktree.path);
   const key = repositoryKey(mainRepo);
   const project = loadProject(key);

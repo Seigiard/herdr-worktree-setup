@@ -14,7 +14,7 @@ The existing Bun build and shell syntax check pass when run separately. There is
 
 The cleanup resolves all 60 findings. Spacing fixes are separate from semantic changes. JSON events and the selected TOML project policy are decoded with a vendored Valibot 1.5.0 ESM bundle. Unselected projects are not validated. Copy and step helpers receive decoded string arrays without assertions. Missing or non-string branches still become detached events; only the boolean `true` enables fresh-base.
 
-Invalid copy/step lists now fail before fresh-base, copy, or step actions run. The lifecycle marker is still written before policy is loaded. This avoids partial setup when a policy contains a valid copy list but invalid steps.
+Invalid copy/step lists now fail before fresh-base, copy, or step actions run. This avoids partial setup when a policy contains a valid copy list but invalid steps.
 
 `make lint` and `make test` pass. Tests use real Git and Bun, including valid setup, unconfigured repositories, fresh-base, invalid inputs, detached branches, and execution from an extracted release without node_modules. Release packaging includes the decoder, license, and provenance. No rules were weakened or suppressed.
 

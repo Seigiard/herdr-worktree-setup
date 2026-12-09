@@ -48,18 +48,6 @@ primary checkout when they exist and are not already present. `steps` contains
 shell commands run from the new worktree with `HERDR_MAIN_REPO`,
 `HERDR_WORKTREE`, and `HERDR_BRANCH` set.
 
-The handler writes the generated-worktree marker before loading project policy:
-
-```text
-git rev-parse --path-format=absolute --git-path herdr-generated-worktree
-```
-
-The first line is the generated branch name. `herdr-worktree-identity` treats
-that file and matching first line as the authorization boundary for renaming a
-generated `worktree/*` branch. Later lines may carry attribution for mutations
-already made. The marker is written atomically and Git removes it with the
-linked worktree metadata.
-
 For a configured project with a `steps` key, the handler writes a setup-status
 marker for the `my-mac-setup` `agent-hooks` consumers at:
 
@@ -112,8 +100,7 @@ Event paths must be non-empty strings. Missing or non-string event branches
 remain detached events. Only the selected project's configuration is decoded;
 invalid policies for other repositories do not affect setup. `copy` must be a
 string array, and `steps` must be an array of non-empty strings. Both lists are
-validated before fresh-base, copy, or step actions run. The lifecycle marker
-is still written before project policy is loaded.
+validated before fresh-base, copy, or step actions run.
 
 Copy destinations and their existing parent directories must not be symbolic
 links. This includes dangling links; copying must not follow them outside the

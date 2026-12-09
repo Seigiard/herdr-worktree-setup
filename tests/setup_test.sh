@@ -28,10 +28,6 @@ new_repository() {
   git -C "$root" remote add origin "$remote"
 }
 
-marker_path() {
-  git -C "$1" rev-parse --path-format=absolute --git-path herdr-generated-worktree
-}
-
 setup_status_path() {
   git -C "$1" rev-parse --path-format=absolute --git-path herdr-worktree-setup
 }
@@ -58,8 +54,7 @@ TOML
   run_setup "$config" "$worktree" feature >/dev/null
   [[ $(<"$worktree/.env") == secret ]] || fail 'configured setup copies policy files'
   [[ $(<"$worktree/setup-ran") == feature ]] || fail 'configured setup exports branch to steps'
-  [[ $(<"$(marker_path "$worktree")") == feature ]] || fail 'configured setup records generated marker'
-  pass 'configured setup copies files, runs steps, and records the marker'
+  pass 'configured setup copies files and runs steps'
 }
 
 test_running_setup_status() {
@@ -223,7 +218,6 @@ TOML
   [[ ! -e "$worktree/setup-ran" ]] || fail 'unconfigured repository does not run setup steps'
   [[ ! -e "$worktree/.env" ]] || fail 'unconfigured repository does not copy policy files'
   [[ $(git -C "$worktree" rev-parse HEAD) == "$old" ]] || fail 'unconfigured repository does not refresh fresh-base'
-  [[ $(<"$(marker_path "$worktree")") == feature ]] || fail 'unconfigured repository still records lifecycle marker'
   [[ ! -e "$(setup_status_path "$worktree")" ]] || fail 'unconfigured repository has no setup status file'
   pass 'unconfigured repositories receive no policy or fresh-base mutation'
 }
@@ -303,7 +297,6 @@ test_invalid_policy() {
     fail 'invalid steps must fail before copying policy files'
   fi
   [[ ! -e "$worktree/.env" ]] || fail 'decoding rejects invalid policy before copying'
-  [[ $(<"$(marker_path "$worktree")") == feature ]] || fail 'invalid policy still records lifecycle marker'
   pass 'invalid copy and steps are rejected before setup mutations'
 }
 
@@ -348,7 +341,6 @@ test_detached_event() {
     HERDR_PLUGIN_CONFIG_DIR="$config" HERDR_PLUGIN_EVENT_JSON="{\"data\":{\"worktree\":{\"path\":\"$main\"$branch}}}" bun "$PLUGIN" >/dev/null
     [[ -f "$main/branch-value" ]] || fail 'detached event runs the configured step'
     [[ $(<"$main/branch-value") == '' ]] || fail 'missing or invalid branch becomes detached'
-    [[ ! -e "$(marker_path "$main")" ]] || fail 'detached event does not record branch marker'
   done
   pass 'missing and non-string branches remain detached events'
 }
